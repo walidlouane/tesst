@@ -1,0 +1,38 @@
+# Name shown on the Actions tab.
+name: CI
+
+# Define the events that start this workflow.
+on:
+  # Run when changes are pushed to main.
+  push:
+    # Limit push checks to the main branch.
+    branches: [main]
+  # Also validate pull requests.
+  pull_request:
+
+# Define jobs that the automated runner will execute.
+jobs:
+  # Name the job check.
+  check:
+    # Use a hosted Linux runner.
+    runs-on: ubuntu-latest
+    # Run these steps in order.
+    steps:
+      # Download the repository's code.
+      - uses: actions/checkout@v7
+
+      # Install the Python environment.
+      - uses: actions/setup-python@v7
+        # Provide settings for the action.
+        with:
+          # Use the workshop's Python version.
+          python-version: "3.12"
+
+      # Install the app's pinned dependencies.
+      - run: python -m pip install -r requirements.txt
+
+      # Run the automated tests and stop if they fail.
+      - run: python -m pytest
+
+      # Build the Docker image if the tests passed.
+      - run: docker build -t mission .
