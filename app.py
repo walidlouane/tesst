@@ -55,7 +55,7 @@ def create_app(settings):
 
     @app.get("/health")
     def health():
-        return {"status": "ok"}
+        return {"status": "okay"}
 
     return app
 
