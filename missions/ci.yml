@@ -1,0 +1,15 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # TODO: Check out the repository.
+      # TODO: Set up Python 3.12.
+      # TODO: Install requirements.
+      # TODO: Run pytest.
+      # TODO: Build the Docker image.

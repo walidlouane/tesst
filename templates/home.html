@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission: Deploy | Launch control</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'deployed' if deployed else 'locked' }}">
+  <div class="stripe" aria-hidden="true"></div>
+  <main class="control-room">
+    <header class="room-header">
+      <div>
+        <p class="room-label">Launch control</p>
+        <h1>Mission: Deploy<span>.</span></h1>
+      </div>
+      <div class="team">
+        <span>Flight crew</span>
+        <strong>{{ team }}</strong>
+      </div>
+    </header>
+
+    <section class="launch-panel" aria-labelledby="status-title">
+      <div class="launch-copy">
+        <p class="signal"><span></span>{{ 'Launch confirmed' if deployed else 'Awaiting authorization' }}</p>
+        <h2 id="status-title">{{ 'Deployed' if deployed else 'Launch locked' }}</h2>
+        <p class="message">
+          {% if deployed %}Congratulations, {{ team }}. Your app is live!
+          {% else %}Your app is online. Complete the workshop missions to unlock the launch.{% endif %}
+        </p>
+        <div class="telemetry">
+          <div><span>App</span><strong>Online</strong></div>
+          <div><span>Launch gate</span><strong>{{ 'Unlocked' if deployed else 'Locked' }}</strong></div>
+        </div>
+      </div>
+      <div class="launch-visual" aria-hidden="true">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="rocket">
+          <div class="fin fin-left"></div>
+          <div class="fin fin-right"></div>
+          <div class="rocket-body"><div class="window"></div></div>
+          <div class="exhaust"></div>
+        </div>
+        <div class="launch-pad"></div>
+        <div class="launch-caption">{{ 'Flight confirmed' if deployed else 'Standing by' }}</div>
+        {% if deployed %}
+        <div class="confetti">
+          {% for color in ['blue', 'red', 'yellow', 'green', 'red', 'blue', 'green', 'yellow'] %}
+          <i class="{{ color }}" style="--piece: {{ loop.index }}"></i>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="missions" aria-labelledby="missions-title">
+      <div class="missions-heading">
+        <h2 id="missions-title">Mission stages</h2>
+        <p>{{ unlocked|length }} / 4 unlocked{% if deployed %} · Launch confirmed{% endif %}</p>
+      </div>
+      {% if not deployed %}
+      <p class="mission-instruction">After your mentor validates a mission, enter its code here.</p>
+      {% if unlocked|length == 4 %}
+      <p class="mission-ready" role="status">All missions unlocked. You're ready for the finale!</p>
+      {% endif %}
+      {% endif %}
+      <ol class="mission-track">
+        {% for name, detail in [
+          ('Git', 'Register the crew'),
+          ('Configuration', 'Restore settings'),
+          ('Docker', 'Package the app'),
+          ('CI', 'Check every change')
+        ] %}
+        <li>
+          <span class="mission-number">M{{ loop.index }}</span>
+          <h3>{{ name }}</h3>
+          <p>{{ detail }}</p>
+          {% set mission = loop.index|string %}
+          <span class="stage-state {{ 'stage-unlocked' if mission in unlocked else '' }}"><span></span>{{ 'Unlocked' if mission in unlocked else 'Locked' }}</span>
+          {% if mission not in unlocked %}
+          <form class="unlock-form" method="post" action="{{ url_for('home') }}#missions-title">
+            <input type="hidden" name="mission" value="{{ mission }}">
+            <label for="code-{{ mission }}">Mission code</label>
+            <input id="code-{{ mission }}" name="code" type="password" required maxlength="32" autocomplete="off" placeholder="Enter code">
+            <button type="submit">Unlock M{{ mission }}</button>
+            {% if error and active_mission == mission %}
+            <p class="mission-error" role="alert">{{ error }}</p>
+            {% endif %}
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <footer><span>Mission: Deploy</span><span>Launch control room</span></footer>
+  </main>
+</body>
+</html>

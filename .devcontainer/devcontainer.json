@@ -1,0 +1,11 @@
+{
+  "name": "Mission: Deploy",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "postCreateCommand": "python -m pip install -r requirements.txt",
+  "forwardPorts": [5000]
+}
